@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Momentum</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <section class="momentum-center" aria-label="Daily inspiration">
+        <time class="clock" id="clock" aria-label="Current time"></time>
+        <p class="today-date" id="today-date"></p>
+        <p class="daily-quote" id="daily-quote"></p>
+      </section>
+
+      <section class="todo-panel" aria-labelledby="todo-title">
+        <header class="todo-header">
+          <div>
+            <p class="eyebrow">YOUR DAY, IN FOCUS</p>
+            <h1 id="todo-title">To-do</h1>
+          </div>
+          <div class="todo-header-actions">
+            <span class="task-count" id="task-count" aria-live="polite">0</span>
+            <button class="collapse-button" id="collapse-todo" type="button" aria-label="Minimize to-do list" aria-expanded="true" aria-controls="todo-content" title="Minimize to-do list">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+            </button>
+          </div>
+        </header>
+
+        <div id="todo-content">
+          <form class="todo-form" id="todo-form">
+            <label class="visually-hidden" for="new-task">Add a task</label>
+            <input id="new-task" name="task" type="text" placeholder="What needs doing?" maxlength="160" autocomplete="off" required>
+            <button class="add-button" type="submit" aria-label="Add task" title="Add task">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            </button>
+          </form>
+
+          <ul class="todo-list" id="todo-list" aria-label="Tasks"></ul>
+
+          <footer class="todo-footer" id="todo-footer" hidden>
+            <span id="completion-summary"></span>
+            <button class="text-button" id="clear-completed" type="button">Clear completed</button>
+          </footer>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

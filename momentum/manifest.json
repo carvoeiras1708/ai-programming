@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "My Momentum",
+  "version": "1.0",
+  "description": "Momentum-style productivity dashboard",
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "permissions": [
+    "storage"
+  ]
+}
