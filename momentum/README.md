@@ -17,7 +17,8 @@ bundled with the extension, and users enter their own tasks.
 Tasks are stored in `chrome.storage.local` when the extension API is
 available. When the page is opened outside the extension, task data falls back
 to browser `localStorage`. The collapsed/expanded to-do setting is stored in
-`localStorage`.
+`localStorage`. If the saved task data cannot be read, the dashboard warns the
+user and preserves it under a recovery key before saving a replacement list.
 
 ## User interaction
 
@@ -38,14 +39,11 @@ The extension uses the Chrome Manifest V3 `storage` permission.
 
 ## Learning
 
-This project demonstrates a browser extension new-tab override, DOM event
-handling, task rendering, drag-and-drop ordering, and local persistence.
-One implementation challenge is supporting both extension storage and a
-standalone page preview; the script selects Chrome local storage when it is
-available and otherwise uses browser local storage.
-
-Suggested personal reflection: add what you learned while testing the
-extension in your browser and personalize this section before submitting.
+Building this dashboard helped me understand how a browser extension's
+manifest, new-tab page, and JavaScript work together. I learned to keep task
+state in browser storage and to warn and preserve data when saved tasks cannot
+be read. Supporting both extension storage and a standalone page preview also
+showed me how the same interface can use different local storage APIs.
 
 ## Limitations and assistance
 
@@ -53,8 +51,10 @@ extension in your browser and personalize this section before submitting.
   rotating among different messages.
 - Tasks are stored only in the current browser profile; there is no account,
   cloud sync, or backup.
-- The source and license for the bundled background images are not documented
-  in this repository; verify them and add attribution before public submission.
+- The bundled background image, “Pacific Sunset 2 by iezalel williams
+  IMG_0328,” is by iezalel7williams and marked CC0 1.0 on its
+  [Flickr source page](https://www.flickr.com/photos/181765699@N08/48604989261).
+  See the [CC0 1.0 terms](https://creativecommons.org/publicdomain/zero/1.0/).
 - GitHub Copilot was used to help write and document the code. Add any other
   tools, tutorials, or external code you used before submission.
 

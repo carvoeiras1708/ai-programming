@@ -64,7 +64,16 @@ def shows():
 
 @app.route("/api/shows/<int:show_id>/episodes")
 def episodes(show_id):
-    season = request.args.get("season", type=int)
+    raw_season = request.args.get("season", "").strip()
+    if raw_season:
+        try:
+            season = int(raw_season)
+        except ValueError:
+            return jsonify({"error": "Season must be an integer"}), 400
+        if season < 0:
+            return jsonify({"error": "Season cannot be negative"}), 400
+    else:
+        season = None
     query = request.args.get("q", "").strip().casefold()
 
     try:
@@ -89,4 +98,4 @@ def episodes(show_id):
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=False)

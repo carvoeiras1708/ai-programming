@@ -16,11 +16,11 @@ randomly assigned and have no real meaning.
 
 ## Data persistence
 
-The scraper writes the records to `data/books.json`; the current 1,000-record
-file is included in this repository. The Flask app reads that file to display
-and search the catalog. Cover images are linked from the source site rather
-than downloaded. Supabase is not connected yet, so the data is not stored in a
-database.
+The scraper writes records to `data/books.json`; the current 1,000-record file
+is included in this repository. With Supabase configured, the scraper can
+upsert records into the `public.books` table, and the Flask app reads from that
+table. Without Supabase credentials, the app continues to use the local JSON
+file. Cover images are linked from the source site rather than downloaded.
 
 ## User interaction
 
@@ -50,6 +50,33 @@ python scraper.py --limit 1000
 This replaces `data/books.json`. The scraper waits one second between catalog
 pages and uses a 20-second request timeout.
 
+### Configure Supabase
+
+1. In Supabase, create a project and open the SQL Editor.
+2. Run [`supabase/schema.sql`](supabase/schema.sql) to create the table and
+   public read-only policy.
+3. Copy `.env.example` to `.env` with `Copy-Item .env.example .env`, then set
+   your project URL, anon key, and server-side service role key. `.env` is
+   ignored by Git; never commit or publish the service role key.
+4. Confirm the read connection and table policy:
+
+   ```powershell
+   python scraper.py --check-supabase
+   ```
+
+5. Scrape and upload the records:
+
+   ```powershell
+   python scraper.py --limit 1000 --upload-to-supabase
+   ```
+
+The service role key is used only by the scraper process to write rows; it
+bypasses row-level security and must remain private. The Flask app reads using
+the anon key, which can select rows under the included read policy. If the
+Supabase environment variables are absent, the app uses `data/books.json`.
+Requests are made in batches, and `product_url` is the conflict key, so reruns
+update existing listings rather than create duplicates.
+
 Run the focused tests and start the local web app:
 
 ```powershell
@@ -57,28 +84,25 @@ python -m unittest
 python app.py
 ```
 
-Then open <http://127.0.0.1:5000>. No API key or database configuration is
-required.
+Then open <http://127.0.0.1:5000>. Supabase configuration is optional when
+using the checked-in JSON data.
 
 ## Learning
 
-This project practices paginated HTML scraping, data normalization, JSON
-storage, and connecting a Flask interface to a local data file. A concrete
-issue encountered was the site's pound sign being decoded incorrectly when
-using `response.text`; parsing the response bytes lets BeautifulSoup honor the
-page's declared UTF-8 encoding.
-
-Suggested personal reflection: describe which part of extracting, normalizing,
-or searching the records you learned most from, and personalize this section
-before submitting.
+Building this project helped me understand how to collect data page by page,
+normalize it into a consistent record, and reuse those records in a searchable
+catalog. I learned why parsing the response bytes matters for correctly
+decoding the site's pound sign, and how local JSON and Supabase provide
+different persistence options for the same data.
 
 ## Limitations and assistance
 
-- The catalog uses a local JSON file; Supabase integration and public hosting
-  are not implemented.
+- Supabase must be configured privately before the database-backed path can be
+  used. The sample prices and ratings on the source site are randomly assigned.
+- The Flask development server is intended for local use, not production
+  deployment.
 - Cover images load from Books to Scrape, so they require an internet
   connection.
-- The source site's prices and ratings are randomly assigned demo values.
 - GitHub Copilot was used to help write, debug, and document the code. No
   external source code is intentionally included. Add any other AI tools,
   tutorials, or external code you used before submission.

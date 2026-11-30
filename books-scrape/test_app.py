@@ -1,9 +1,11 @@
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
-from app import create_app
+from app import create_app, load_books
 
 
 SAMPLE_BOOKS = [
@@ -89,6 +91,38 @@ class BookCatalogAppTests(unittest.TestCase):
         response = self.client.get("/?page=not-a-number")
 
         self.assertEqual(response.status_code, 400)
+
+    def test_load_books_reads_supabase_when_configured(self):
+        with (
+            patch.dict(
+                os.environ,
+                {
+                    "SUPABASE_URL": "https://example.supabase.co",
+                    "SUPABASE_ANON_KEY": "test-anon-key",
+                },
+            ),
+            patch("app.fetch_books_from_supabase", return_value=SAMPLE_BOOKS) as fetch,
+        ):
+            books = load_books(self.books_file)
+
+        self.assertEqual(books, SAMPLE_BOOKS)
+        fetch.assert_called_once_with(
+            "https://example.supabase.co",
+            "test-anon-key",
+        )
+
+    def test_load_books_rejects_partial_supabase_configuration(self):
+        with (
+            patch.dict(
+                os.environ,
+                {
+                    "SUPABASE_URL": "https://example.supabase.co",
+                    "SUPABASE_ANON_KEY": "",
+                },
+            ),
+            self.assertRaises(RuntimeError),
+        ):
+            load_books(self.books_file)
 
 
 if __name__ == "__main__":

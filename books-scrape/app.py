@@ -1,10 +1,13 @@
-"""Local web catalog for searching the scraped book JSON file."""
+"""Local web catalog backed by Supabase or the scraped JSON file."""
 
 import json
+import os
 from pathlib import Path
 from typing import TypedDict
 
 from flask import Flask, abort, jsonify, render_template, request
+
+from supabase_storage import fetch_books_from_supabase
 
 
 BOOKS_FILE = Path(__file__).resolve().parent / "data" / "books.json"
@@ -22,11 +25,9 @@ class BookRecord(TypedDict):
     image_url: str
 
 
-def load_books(path: Path) -> list[BookRecord]:
-    with path.open(encoding="utf-8") as books_file:
-        data: object = json.load(books_file)
+def validate_books(data: object, source: str) -> list[BookRecord]:
     if not isinstance(data, list):
-        raise ValueError(f"Expected a JSON array in {path}")
+        raise ValueError(f"Expected a JSON array from {source}")
 
     books: list[BookRecord] = []
     for index, item in enumerate(data, start=1):
@@ -66,6 +67,24 @@ def load_books(path: Path) -> list[BookRecord]:
             }
         )
     return books
+
+
+def load_books(path: Path = BOOKS_FILE) -> list[BookRecord]:
+    supabase_url = os.getenv("SUPABASE_URL", "").strip()
+    anon_key = os.getenv("SUPABASE_ANON_KEY", "").strip()
+    if supabase_url or anon_key:
+        if not supabase_url or not anon_key:
+            raise RuntimeError(
+                "Set both SUPABASE_URL and SUPABASE_ANON_KEY to read from Supabase"
+            )
+        return validate_books(
+            fetch_books_from_supabase(supabase_url, anon_key),
+            "Supabase",
+        )
+
+    with path.open(encoding="utf-8") as books_file:
+        data: object = json.load(books_file)
+    return validate_books(data, str(path))
 
 
 def filter_books(books: list[BookRecord], query: str) -> list[BookRecord]:

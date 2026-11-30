@@ -11,6 +11,7 @@ const collapseTodoButton = document.querySelector("#collapse-todo");
 const clock = document.querySelector("#clock");
 const todayDate = document.querySelector("#today-date");
 const dailyQuote = document.querySelector("#daily-quote");
+const storageWarning = document.querySelector("#storage-warning");
 
 const dailyMessages = [
 	"Só é Impossível até acontecer"
@@ -18,7 +19,13 @@ const dailyMessages = [
 
 let tasks = [];
 let draggedTaskId = null;
+let preservedTaskData = null;
 const todoCollapsed = localStorage.getItem("momentum-todo-collapsed") === "true";
+
+function showStorageWarning() {
+	storageWarning.textContent = "Saved tasks could not be read. The original data will be copied to a local recovery key before you change the list.";
+	storageWarning.hidden = false;
+}
 
 function setTodoCollapsed(collapsed) {
 	document.querySelector(".todo-panel").classList.toggle("is-collapsed", collapsed);
@@ -31,27 +38,54 @@ function setTodoCollapsed(collapsed) {
 
 function saveTasks() {
 	if (globalThis.chrome?.storage?.local) {
-		chrome.storage.local.set({ [STORAGE_KEY]: tasks });
+		const values = { [STORAGE_KEY]: tasks };
+		if (preservedTaskData !== null) {
+			values[`${STORAGE_KEY}-recovery`] = preservedTaskData;
+			preservedTaskData = null;
+		}
+		chrome.storage.local.set(values);
+		storageWarning.hidden = true;
 		return;
 	}
 
+	if (preservedTaskData !== null) {
+		localStorage.setItem(`${STORAGE_KEY}-recovery`, preservedTaskData);
+		preservedTaskData = null;
+	}
 	localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+	storageWarning.hidden = true;
 }
 
 function loadTasks() {
 	if (globalThis.chrome?.storage?.local) {
 		chrome.storage.local.get(STORAGE_KEY, (result) => {
-			tasks = Array.isArray(result[STORAGE_KEY]) ? result[STORAGE_KEY] : [];
+			const storedTasks = result[STORAGE_KEY];
+			if (storedTasks === undefined || Array.isArray(storedTasks)) {
+				tasks = storedTasks || [];
+			} else {
+				preservedTaskData = JSON.stringify(storedTasks);
+				tasks = [];
+				showStorageWarning();
+			}
 			renderTasks();
 		});
 		return;
 	}
 
+	const storedTasksJson = localStorage.getItem(STORAGE_KEY);
 	try {
-		const storedTasks = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-		tasks = Array.isArray(storedTasks) ? storedTasks : [];
+		const storedTasks = JSON.parse(storedTasksJson || "[]");
+		if (Array.isArray(storedTasks)) {
+			tasks = storedTasks;
+		} else {
+			preservedTaskData = storedTasksJson;
+			tasks = [];
+			showStorageWarning();
+		}
 	} catch {
+		preservedTaskData = storedTasksJson;
 		tasks = [];
+		showStorageWarning();
 	}
 	renderTasks();
 }

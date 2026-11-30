@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 import time
 from dataclasses import asdict, dataclass
 from decimal import Decimal, InvalidOperation
@@ -11,6 +12,11 @@ from urllib.parse import urljoin
 
 import requests
 from bs4 import BeautifulSoup, Tag
+
+from supabase_storage import (
+    fetch_books_from_supabase,
+    upsert_books_to_supabase,
+)
 
 
 START_URL = "https://books.toscrape.com/"
@@ -145,9 +151,42 @@ def main() -> None:
         default=Path("data/books.json"),
         help="JSON output path (default: data/books.json)",
     )
+    supabase_options = parser.add_mutually_exclusive_group()
+    supabase_options.add_argument(
+        "--upload-to-supabase",
+        action="store_true",
+        help="upsert scraped books using SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY",
+    )
+    supabase_options.add_argument(
+        "--check-supabase",
+        action="store_true",
+        help="read the books table using SUPABASE_URL and SUPABASE_ANON_KEY",
+    )
     args = parser.parse_args()
     if not 1 <= args.limit <= MAX_BOOKS:
         parser.error(f"--limit must be between 1 and {MAX_BOOKS}")
+
+    upload_credentials: Optional[tuple[str, str]] = None
+    if args.upload_to_supabase:
+        supabase_url = os.getenv("SUPABASE_URL", "").strip()
+        service_role_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "").strip()
+        if not supabase_url or not service_role_key:
+            parser.error(
+                "--upload-to-supabase requires SUPABASE_URL and "
+                "SUPABASE_SERVICE_ROLE_KEY"
+            )
+        upload_credentials = (supabase_url, service_role_key)
+
+    if args.check_supabase:
+        supabase_url = os.getenv("SUPABASE_URL", "").strip()
+        anon_key = os.getenv("SUPABASE_ANON_KEY", "").strip()
+        if not supabase_url or not anon_key:
+            parser.error(
+                "--check-supabase requires SUPABASE_URL and SUPABASE_ANON_KEY"
+            )
+        books = fetch_books_from_supabase(supabase_url, anon_key)
+        print(f"Connected to Supabase; found {len(books)} books.")
+        return
 
     books = scrape_books(args.limit)
     args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -161,6 +200,14 @@ def main() -> None:
         output_file.write("\n")
 
     print(f"Saved {len(books)} books to {args.output}")
+    if upload_credentials is not None:
+        supabase_url, service_role_key = upload_credentials
+        upsert_books_to_supabase(
+            supabase_url,
+            service_role_key,
+            [asdict(book) for book in books],
+        )
+        print(f"Upserted {len(books)} books to Supabase.")
 
 
 if __name__ == "__main__":

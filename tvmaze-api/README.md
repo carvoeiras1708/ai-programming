@@ -45,20 +45,17 @@ so stop that app before starting TVmaze if both are on port 5000.
 
 ## Learning
 
-This project practices calling REST endpoints, sending search parameters,
-handling JSON responses, normalizing API objects, and updating a web interface
-from asynchronous requests. A challenge is that show and episode fields can
-be optional; the app handles missing summaries, ratings, images, and dates when
-rendering results.
-
-Suggested personal reflection: describe what you learned about API requests
-and response data, and personalize this section before submitting.
+Building this project helped me understand how to send search parameters to a
+REST API, work with JSON responses, and normalize optional fields before
+displaying them. I also learned why validating a season filter explicitly is
+better than silently treating invalid input as if no filter was requested.
 
 ## Limitations and assistance
 
 - The app depends on TVmaze availability and an internet connection.
 - Search results and episodes are not cached or persisted.
 - The Flask development server is for local use, not production deployment.
+- Invalid season filters are rejected with a clear 400 response.
 - Automated tests are not currently included in this project.
 - GitHub Copilot was used to help write and document the code. Add any other
   tools, tutorials, or external code you used before submission.

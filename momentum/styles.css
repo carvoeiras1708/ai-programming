@@ -197,6 +197,13 @@ button {
 	color: #ad8494;
 }
 
+.storage-warning {
+	margin: 10px 0 0;
+	color: #a83b68;
+	font-size: 11px;
+	line-height: 1.4;
+}
+
 .add-button,
 .icon-button {
 	display: grid;

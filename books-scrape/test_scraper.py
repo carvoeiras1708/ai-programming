@@ -1,8 +1,11 @@
+import os
+import sys
 import unittest
+from unittest.mock import patch
 
 from bs4 import BeautifulSoup
 
-from scraper import parse_book
+from scraper import main, parse_book
 
 
 class BookImageScraperTests(unittest.TestCase):
@@ -40,6 +43,18 @@ class BookImageScraperTests(unittest.TestCase):
             book.product_url,
             "https://books.toscrape.com/catalogue/sample-book_1/index.html",
         )
+
+    @patch.dict(
+        os.environ,
+        {"SUPABASE_URL": "", "SUPABASE_SERVICE_ROLE_KEY": ""},
+    )
+    @patch("scraper.scrape_books")
+    @patch.object(sys, "argv", ["scraper.py", "--upload-to-supabase"])
+    def test_upload_requires_credentials_before_scraping(self, scrape_books):
+        with self.assertRaises(SystemExit):
+            main()
+
+        scrape_books.assert_not_called()
 
 
 if __name__ == "__main__":
