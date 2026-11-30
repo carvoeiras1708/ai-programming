@@ -1,6 +1,6 @@
 # Publication audit: Momentum Dash replica
 
-Audit date: 2026-11-30 (updated after image replacement)
+Audit date: 2026-11-30 (repeat audit)
 
 ## What was checked
 
@@ -15,6 +15,9 @@ static pattern scan is not proof that no secrets exist.
   previously fell back silently to an empty list. The code now shows a warning
   and preserves unreadable data under a local recovery key before saving a
   replacement list. The README documents this behavior.
+- The undocumented background asset was replaced with a photo whose Flickr
+  page identifies its creator and marks it CC0 1.0; the source and license are
+  linked in the README.
 - The manifest requests only the `storage` permission. Root ignore rules
   exclude local environments and generated caches.
 
@@ -25,7 +28,8 @@ because the audit instructions prohibit running project code.
 
 The bundled sunset image is by iezalel7williams and marked CC0 1.0 on the
 linked Flickr source page. The README records the source and license. Tasks
-remain local to the browser profile and do not sync.
+remain local to the browser profile and do not sync. No automated tests or
+repository `LICENSE` file are included.
 
 Runtime recovery behavior was not verified. If runtime checks are later
 permitted, test malformed saved data in both extension storage and the

@@ -51,6 +51,8 @@ showed me how the same interface can use different local storage APIs.
   rotating among different messages.
 - Tasks are stored only in the current browser profile; there is no account,
   cloud sync, or backup.
+- There are no automated tests; verify task storage and recovery manually in
+  both the extension and standalone-page modes.
 - The bundled background image, “Pacific Sunset 2 by iezalel williams
   IMG_0328,” is by iezalel7williams and marked CC0 1.0 on its
   [Flickr source page](https://www.flickr.com/photos/181765699@N08/48604989261).

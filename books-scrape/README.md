@@ -3,7 +3,8 @@
 ## Purpose
 
 This project collects book-listing data from Books to Scrape and presents it
-in a searchable local web catalog. It currently contains all 1,000 listings.
+in a searchable Flask catalog. The included JSON sample contains all 1,000
+practice listings.
 
 ## Data collection
 
@@ -20,7 +21,9 @@ The scraper writes records to `data/books.json`; the current 1,000-record file
 is included in this repository. With Supabase configured, the scraper can
 upsert records into the `public.books` table, and the Flask app reads from that
 table. Without Supabase credentials, the app continues to use the local JSON
-file. Cover images are linked from the source site rather than downloaded.
+file. A read-only check of the configured Supabase project returned 1,000 rows
+on 2026-11-30. Cover images are linked from the source site rather than
+downloaded.
 
 ## User interaction
 
@@ -103,7 +106,8 @@ different persistence options for the same data.
 ## Limitations and assistance
 
 - Supabase must be configured privately before the database-backed path can be
-  used. The sample prices and ratings on the source site are randomly assigned.
+  reproduced in another environment. The sample prices and ratings on the
+  source site are randomly assigned.
 - The Flask development server is intended for local use, not production
   deployment.
 - Cover images load from Books to Scrape, so they require an internet
@@ -111,6 +115,8 @@ different persistence options for the same data.
 - GitHub Copilot was used to help write, debug, and document the code. No
   external source code is intentionally included. Add any other AI tools,
   tutorials, or external code you used before submission.
+- The service secret is not included in the repository; use a local ignored
+  `.env` file or another private environment-variable store.
 
 ## Short demonstration
 

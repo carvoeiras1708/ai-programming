@@ -1,6 +1,6 @@
 # Publication audit: TVmaze API explorer
 
-Audit date: 2026-11-30
+Audit date: 2026-11-30 (repeat audit)
 
 ## What was checked
 
@@ -21,6 +21,8 @@ No project code or tests were executed, as required by the audit instructions.
 - Requirements pin Flask and Requests versions. Root ignore rules exclude
   virtual environments, caches, bytecode, and `.env` files; no such generated
   files are tracked.
+- No repository `LICENSE` file is tracked; decide whether to license the
+  project code before inviting reuse.
 
 The fixes were checked statically; runtime behavior was not verified because
 the audit instructions prohibit running project code.

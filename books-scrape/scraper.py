@@ -137,7 +137,10 @@ def scrape_books(limit: int) -> list[Book]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Save book listings from books.toscrape.com as a JSON file."
+        description=(
+            "Scrape book listings to JSON and optionally synchronize them "
+            "with Supabase."
+        )
     )
     parser.add_argument(
         "--limit",
@@ -155,12 +158,12 @@ def main() -> None:
     supabase_options.add_argument(
         "--upload-to-supabase",
         action="store_true",
-        help="upsert scraped books using SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY",
+        help="upsert books using SUPABASE_URL and SUPABASE_SECRET_KEY",
     )
     supabase_options.add_argument(
         "--check-supabase",
         action="store_true",
-        help="read the books table using SUPABASE_URL and SUPABASE_ANON_KEY",
+        help="read the books table using SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY",
     )
     args = parser.parse_args()
     if not 1 <= args.limit <= MAX_BOOKS:

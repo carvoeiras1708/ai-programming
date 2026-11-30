@@ -32,7 +32,7 @@ provided by the API.
 From PowerShell, enter the project folder and install its dependencies:
 
 ```powershell
-cd "tvmaze-api/API project"
+cd "tvmaze-api\API project"
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
