@@ -56,13 +56,16 @@ pages and uses a 20-second request timeout.
 2. Run [`supabase/schema.sql`](supabase/schema.sql) to create the table and
    public read-only policy.
 3. Copy `.env.example` to `.env` with `Copy-Item .env.example .env`, then set
-   your project URL, anon key, and server-side service role key. `.env` is
-   ignored by Git; never commit or publish the service role key.
+   your project URL, publishable key, and server-side secret key. `.env` is
+   ignored by Git; never commit or publish the secret key.
 4. Confirm the read connection and table policy:
 
    ```powershell
    python scraper.py --check-supabase
    ```
+
+   If the response says `PGRST205` or that `public.books` is missing from the
+   schema cache, run `supabase/schema.sql` in the SQL Editor and retry.
 
 5. Scrape and upload the records:
 
@@ -70,12 +73,14 @@ pages and uses a 20-second request timeout.
    python scraper.py --limit 1000 --upload-to-supabase
    ```
 
-The service role key is used only by the scraper process to write rows; it
-bypasses row-level security and must remain private. The Flask app reads using
-the anon key, which can select rows under the included read policy. If the
-Supabase environment variables are absent, the app uses `data/books.json`.
-Requests are made in batches, and `product_url` is the conflict key, so reruns
-update existing listings rather than create duplicates.
+The secret key is used only by the scraper process to write rows; it maps to
+the privileged `service_role`, bypasses row-level security, and must remain
+private. The Flask app reads with the publishable key, which can select rows
+under the included read policy. Legacy `SUPABASE_ANON_KEY` and
+`SUPABASE_SERVICE_ROLE_KEY` variables are also accepted. If the Supabase read
+settings are absent, the app uses `data/books.json`. Requests are made in
+batches, and `product_url` is the conflict key, so reruns update existing
+listings rather than create duplicates.
 
 Run the focused tests and start the local web app:
 

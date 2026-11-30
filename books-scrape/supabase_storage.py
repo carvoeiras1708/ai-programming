@@ -17,10 +17,28 @@ BOOK_COLUMNS = (
 
 
 def _headers(api_key: str) -> dict[str, str]:
-    return {
-        "apikey": api_key,
-        "Authorization": f"Bearer {api_key}",
-    }
+    headers = {"apikey": api_key}
+    if not api_key.startswith(("sb_publishable_", "sb_secret_")):
+        headers["Authorization"] = f"Bearer {api_key}"
+    return headers
+
+
+def _raise_for_status(response: requests.Response) -> None:
+    try:
+        response.raise_for_status()
+    except requests.HTTPError as error:
+        try:
+            payload: object = response.json()
+        except ValueError:
+            raise error
+        if isinstance(payload, dict):
+            message = payload.get("message")
+            if isinstance(message, str):
+                raise requests.HTTPError(
+                    f"{error}: {message}",
+                    response=response,
+                ) from error
+        raise
 
 
 def upsert_books_to_supabase(
@@ -41,16 +59,16 @@ def upsert_books_to_supabase(
             json=books[start : start + BOOKS_PER_REQUEST],
             timeout=REQUEST_TIMEOUT_SECONDS,
         )
-        response.raise_for_status()
+        _raise_for_status(response)
 
 
 def fetch_books_from_supabase(
     project_url: str,
-    anon_key: str,
+    publishable_key: str,
 ) -> list[dict[str, object]]:
     """Read all book rows with the public read-only key, in bounded pages."""
     endpoint = f"{project_url.rstrip('/')}{BOOKS_TABLE_PATH}"
-    base_headers = _headers(anon_key)
+    base_headers = _headers(publishable_key)
     records: list[dict[str, object]] = []
     offset = 0
 
@@ -66,7 +84,7 @@ def fetch_books_from_supabase(
             headers=headers,
             timeout=REQUEST_TIMEOUT_SECONDS,
         )
-        response.raise_for_status()
+        _raise_for_status(response)
         page: object = response.json()
         if not isinstance(page, list):
             raise ValueError("Supabase returned a non-array books response")

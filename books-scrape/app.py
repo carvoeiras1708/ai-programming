@@ -71,14 +71,18 @@ def validate_books(data: object, source: str) -> list[BookRecord]:
 
 def load_books(path: Path = BOOKS_FILE) -> list[BookRecord]:
     supabase_url = os.getenv("SUPABASE_URL", "").strip()
-    anon_key = os.getenv("SUPABASE_ANON_KEY", "").strip()
-    if supabase_url or anon_key:
-        if not supabase_url or not anon_key:
+    publishable_key = (
+        os.getenv("SUPABASE_PUBLISHABLE_KEY", "").strip()
+        or os.getenv("SUPABASE_ANON_KEY", "").strip()
+    )
+    if supabase_url or publishable_key:
+        if not supabase_url or not publishable_key:
             raise RuntimeError(
-                "Set both SUPABASE_URL and SUPABASE_ANON_KEY to read from Supabase"
+                "Set both SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY "
+                "(or legacy SUPABASE_ANON_KEY) to read from Supabase"
             )
         return validate_books(
-            fetch_books_from_supabase(supabase_url, anon_key),
+            fetch_books_from_supabase(supabase_url, publishable_key),
             "Supabase",
         )
 

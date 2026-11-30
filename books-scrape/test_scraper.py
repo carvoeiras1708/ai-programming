@@ -46,7 +46,11 @@ class BookImageScraperTests(unittest.TestCase):
 
     @patch.dict(
         os.environ,
-        {"SUPABASE_URL": "", "SUPABASE_SERVICE_ROLE_KEY": ""},
+        {
+            "SUPABASE_URL": "",
+            "SUPABASE_SECRET_KEY": "",
+            "SUPABASE_SERVICE_ROLE_KEY": "",
+        },
     )
     @patch("scraper.scrape_books")
     @patch.object(sys, "argv", ["scraper.py", "--upload-to-supabase"])

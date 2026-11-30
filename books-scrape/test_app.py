@@ -34,12 +34,22 @@ SAMPLE_BOOKS = [
 
 class BookCatalogAppTests(unittest.TestCase):
     def setUp(self):
+        self.supabase_environment = patch.dict(
+            os.environ,
+            {
+                "SUPABASE_URL": "",
+                "SUPABASE_PUBLISHABLE_KEY": "",
+                "SUPABASE_ANON_KEY": "",
+            },
+        )
+        self.supabase_environment.start()
         self.temp_dir = tempfile.TemporaryDirectory()
         self.books_file = Path(self.temp_dir.name) / "books.json"
         self.books_file.write_text(json.dumps(SAMPLE_BOOKS), encoding="utf-8")
         self.client = create_app(self.books_file).test_client()
 
     def tearDown(self):
+        self.supabase_environment.stop()
         self.temp_dir.cleanup()
 
     def test_homepage_displays_catalog_records(self):
@@ -98,7 +108,7 @@ class BookCatalogAppTests(unittest.TestCase):
                 os.environ,
                 {
                     "SUPABASE_URL": "https://example.supabase.co",
-                    "SUPABASE_ANON_KEY": "test-anon-key",
+                    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_test",
                 },
             ),
             patch("app.fetch_books_from_supabase", return_value=SAMPLE_BOOKS) as fetch,
@@ -108,7 +118,7 @@ class BookCatalogAppTests(unittest.TestCase):
         self.assertEqual(books, SAMPLE_BOOKS)
         fetch.assert_called_once_with(
             "https://example.supabase.co",
-            "test-anon-key",
+            "sb_publishable_test",
         )
 
     def test_load_books_rejects_partial_supabase_configuration(self):
@@ -117,6 +127,7 @@ class BookCatalogAppTests(unittest.TestCase):
                 os.environ,
                 {
                     "SUPABASE_URL": "https://example.supabase.co",
+                    "SUPABASE_PUBLISHABLE_KEY": "",
                     "SUPABASE_ANON_KEY": "",
                 },
             ),

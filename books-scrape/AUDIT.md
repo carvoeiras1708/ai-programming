@@ -17,9 +17,10 @@ contacted.
 
 - Supabase write and read paths are now implemented using server-side REST
   requests. The schema enables row-level security and allows public reads only.
-  The service role key is read from ignored local configuration, not source.
-  A live Supabase connection could not be verified because project credentials
-  were not provided.
+  The secret key is read from ignored local configuration, not source.
+  A read-only check using the provided publishable key returned HTTP 404
+  `PGRST205`: the project could not find `public.books` in its schema cache.
+  No write request was made, and no secret key was provided.
 - **Reproducibility recommendation:** `requirements.txt` uses version ranges.
   Pin verified versions or add a lock file, then install from it in a clean
   environment.
@@ -31,13 +32,15 @@ contacted.
 ## Remaining limitations
 
 Cover images are hot-linked from the source site, and source prices and ratings
-are randomly assigned demo values. Configure a Supabase project and verify its
-connection with `python scraper.py --check-supabase`, then upload and confirm
-the catalog reads from the table. The reflection is drafted in first person
-from the implemented work and should be edited if it does not match the
-author's experience. Deployment configuration was not reviewed; choose and
-configure a hosting target if public hosting is intended.
+are randomly assigned demo values. Run `supabase/schema.sql` in the project's
+SQL Editor, then rerun `python scraper.py --check-supabase`. Add a secret key
+locally to `.env` before using `--upload-to-supabase`; do not share or commit
+it. The reflection is drafted in first person from the implemented work and
+should be edited if it does not match the author's experience. Deployment
+configuration was not reviewed; choose and configure a hosting target if
+public hosting is intended.
 
-The live Supabase connection and deployment configuration could not be
-verified. All 13 Books unit tests pass; the Supabase tests use mocked responses
-and do not prove that a real project is configured correctly.
+Supabase reads were attempted, but the table setup is incomplete and no live
+write was verified. All 15 Books unit tests pass; the Supabase tests use mocked
+responses and cannot verify real-project policies or write credentials.
+Deployment configuration was not reviewed.

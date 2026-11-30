@@ -169,22 +169,29 @@ def main() -> None:
     upload_credentials: Optional[tuple[str, str]] = None
     if args.upload_to_supabase:
         supabase_url = os.getenv("SUPABASE_URL", "").strip()
-        service_role_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "").strip()
-        if not supabase_url or not service_role_key:
+        secret_key = (
+            os.getenv("SUPABASE_SECRET_KEY", "").strip()
+            or os.getenv("SUPABASE_SERVICE_ROLE_KEY", "").strip()
+        )
+        if not supabase_url or not secret_key:
             parser.error(
                 "--upload-to-supabase requires SUPABASE_URL and "
-                "SUPABASE_SERVICE_ROLE_KEY"
+                "SUPABASE_SECRET_KEY (or legacy SUPABASE_SERVICE_ROLE_KEY)"
             )
-        upload_credentials = (supabase_url, service_role_key)
+        upload_credentials = (supabase_url, secret_key)
 
     if args.check_supabase:
         supabase_url = os.getenv("SUPABASE_URL", "").strip()
-        anon_key = os.getenv("SUPABASE_ANON_KEY", "").strip()
-        if not supabase_url or not anon_key:
+        publishable_key = (
+            os.getenv("SUPABASE_PUBLISHABLE_KEY", "").strip()
+            or os.getenv("SUPABASE_ANON_KEY", "").strip()
+        )
+        if not supabase_url or not publishable_key:
             parser.error(
-                "--check-supabase requires SUPABASE_URL and SUPABASE_ANON_KEY"
+                "--check-supabase requires SUPABASE_URL and "
+                "SUPABASE_PUBLISHABLE_KEY (or legacy SUPABASE_ANON_KEY)"
             )
-        books = fetch_books_from_supabase(supabase_url, anon_key)
+        books = fetch_books_from_supabase(supabase_url, publishable_key)
         print(f"Connected to Supabase; found {len(books)} books.")
         return
 
@@ -201,10 +208,10 @@ def main() -> None:
 
     print(f"Saved {len(books)} books to {args.output}")
     if upload_credentials is not None:
-        supabase_url, service_role_key = upload_credentials
+        supabase_url, secret_key = upload_credentials
         upsert_books_to_supabase(
             supabase_url,
-            service_role_key,
+            secret_key,
             [asdict(book) for book in books],
         )
         print(f"Upserted {len(books)} books to Supabase.")

@@ -5,6 +5,7 @@ import requests
 
 from supabase_storage import (
     BOOKS_PER_REQUEST,
+    _headers,
     fetch_books_from_supabase,
     upsert_books_to_supabase,
 )
@@ -12,7 +13,7 @@ from supabase_storage import (
 
 class SupabaseStorageTests(unittest.TestCase):
     @patch("supabase_storage.requests.post")
-    def test_upsert_sends_records_in_authenticated_batches(self, post):
+    def test_upsert_sends_records_in_secret_key_batches(self, post):
         post.return_value.raise_for_status.return_value = None
         books = [
             {"product_url": f"https://books.example/{index}"}
@@ -21,7 +22,7 @@ class SupabaseStorageTests(unittest.TestCase):
 
         upsert_books_to_supabase(
             "https://example.supabase.co/",
-            "test-service-role-key",
+            "sb_secret_test",
             books,
         )
 
@@ -32,13 +33,23 @@ class SupabaseStorageTests(unittest.TestCase):
             "https://example.supabase.co/rest/v1/books",
         )
         self.assertEqual(first_call.kwargs["params"], {"on_conflict": "product_url"})
-        self.assertEqual(
-            first_call.kwargs["headers"]["Authorization"],
-            "Bearer test-service-role-key",
-        )
-        self.assertEqual(first_call.kwargs["headers"]["apikey"], "test-service-role-key")
+        self.assertNotIn("Authorization", first_call.kwargs["headers"])
+        self.assertEqual(first_call.kwargs["headers"]["apikey"], "sb_secret_test")
         self.assertEqual(len(first_call.kwargs["json"]), BOOKS_PER_REQUEST)
         self.assertEqual(len(post.call_args_list[1].kwargs["json"]), 1)
+
+    def test_api_key_headers_support_new_and_legacy_keys(self):
+        self.assertEqual(
+            _headers("sb_publishable_test"),
+            {"apikey": "sb_publishable_test"},
+        )
+        self.assertEqual(
+            _headers("legacy-test-key"),
+            {
+                "apikey": "legacy-test-key",
+                "Authorization": "Bearer legacy-test-key",
+            },
+        )
 
     @patch("supabase_storage.requests.get")
     def test_fetch_reads_all_pages_with_public_key(self, get):
@@ -55,7 +66,7 @@ class SupabaseStorageTests(unittest.TestCase):
 
         books = fetch_books_from_supabase(
             "https://example.supabase.co",
-            "test-anon-key",
+            "sb_publishable_test",
         )
 
         self.assertEqual(len(books), BOOKS_PER_REQUEST + 1)
@@ -64,8 +75,9 @@ class SupabaseStorageTests(unittest.TestCase):
         self.assertEqual(get.call_args_list[1].kwargs["headers"]["Range"], "100-199")
         self.assertEqual(
             get.call_args_list[0].kwargs["headers"]["apikey"],
-            "test-anon-key",
+            "sb_publishable_test",
         )
+        self.assertNotIn("Authorization", get.call_args_list[0].kwargs["headers"])
         for response in (first_response, second_response):
             response.raise_for_status.assert_called_once_with()
 
@@ -78,7 +90,25 @@ class SupabaseStorageTests(unittest.TestCase):
         with self.assertRaises(requests.HTTPError):
             fetch_books_from_supabase(
                 "https://example.supabase.co",
-                "test-anon-key",
+                "sb_publishable_test",
+            )
+
+    @patch("supabase_storage.requests.get")
+    def test_fetch_includes_supabase_error_message(self, get):
+        response = Mock()
+        response.raise_for_status.side_effect = requests.HTTPError("404 not found")
+        response.json.return_value = {
+            "message": "Could not find the table 'public.books'"
+        }
+        get.return_value = response
+
+        with self.assertRaisesRegex(
+            requests.HTTPError,
+            "Could not find the table 'public.books'",
+        ):
+            fetch_books_from_supabase(
+                "https://example.supabase.co",
+                "sb_publishable_test",
             )
 
     @patch("supabase_storage.requests.get")
@@ -90,7 +120,7 @@ class SupabaseStorageTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "invalid book record"):
             fetch_books_from_supabase(
                 "https://example.supabase.co",
-                "test-anon-key",
+                "sb_publishable_test",
             )
 
 
