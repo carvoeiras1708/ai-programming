@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Books to Scrape — Catalog</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <main class="page">
+      <header class="page-header">
+        <p class="eyebrow">BOOKS TO SCRAPE</p>
+        <h1>Book catalog</h1>
+        <p class="subtitle">Search the scraped catalog and inspect each book's data.</p>
+      </header>
+
+      <form class="search-form" action="/" method="get" role="search">
+        <label class="visually-hidden" for="book-search">Search book titles</label>
+        <input
+          id="book-search"
+          type="search"
+          name="q"
+          value="{{ query }}"
+          placeholder="Search by title..."
+          autocomplete="off"
+        >
+        <button type="submit">Search</button>
+        {% if query %}
+          <a class="clear-link" href="{{ url_for('index') }}">Clear</a>
+        {% endif %}
+      </form>
+
+      <p class="result-count">
+        {{ result_count }} result{% if result_count != 1 %}s{% endif %}
+        {% if query %}for <strong>{{ query }}</strong>{% endif %}
+        <span>({{ total }} books in catalog)</span>
+      </p>
+
+      <section class="book-grid" aria-label="Book search results">
+        {% for book in books %}
+          <article class="book-card">
+            <img
+              class="book-cover"
+              src="{{ book.image_url }}"
+              alt="Cover of {{ book.title }}"
+              loading="lazy"
+              decoding="async"
+            >
+            <h2>{{ book.title }}</h2>
+            <dl>
+              <div><dt>Price</dt><dd>{{ book.price }} {{ book.currency }}</dd></div>
+              <div><dt>Availability</dt><dd>{{ book.availability }}</dd></div>
+              <div>
+                <dt>In stock</dt>
+                <dd>{{ "Yes" if book.in_stock else "No" }}</dd>
+              </div>
+              <div><dt>Rating</dt><dd>{{ book.rating }}/5</dd></div>
+              <div>
+                <dt>Product URL</dt>
+                <dd>
+                  <a href="{{ book.product_url }}" target="_blank" rel="noopener noreferrer">
+                    {{ book.product_url }}
+                  </a>
+                </dd>
+              </div>
+            </dl>
+          </article>
+        {% else %}
+          <p class="empty-state">No books found. Try another title.</p>
+        {% endfor %}
+      </section>
+
+      {% if page_count > 1 %}
+        <nav class="pagination" aria-label="Catalog pages">
+          {% if page > 1 %}
+            <a href="{{ url_for('index', q=query, page=page - 1) }}">Previous</a>
+          {% else %}
+            <span class="disabled">Previous</span>
+          {% endif %}
+          <span>Page {{ page }} of {{ page_count }}</span>
+          {% if page < page_count %}
+            <a href="{{ url_for('index', q=query, page=page + 1) }}">Next</a>
+          {% else %}
+            <span class="disabled">Next</span>
+          {% endif %}
+        </nav>
+      {% endif %}
+    </main>
+  </body>
+</html>
