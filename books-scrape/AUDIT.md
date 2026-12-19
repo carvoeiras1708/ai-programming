@@ -1,6 +1,47 @@
 # Publication audit: Books to Scrape
 
-Audit date: 2026-11-30 (repeat audit after Supabase upload)
+## Repeat audit — 2026-12-19
+
+### What was checked
+
+Reviewed this project's scraper, Supabase integration and schema, Flask app,
+README, requirements, tests, and tracked sample data. Also checked repository
+Git status and tracked files, ignore rules, and tracked text for common
+credential patterns and personal paths. The public GitHub repository page was
+opened without signing in. The Books `.env` file exists locally but is ignored;
+its contents were not inspected. No project code or tests were executed in
+this repeat audit.
+
+### Issues to resolve before publishing
+
+No publication-blocking issue was found in the tracked Books project files.
+The local `.env` is ignored and not tracked. The README documents the project,
+data collection and persistence, user interaction, setup, learning,
+limitations, assistance, and a short demonstration.
+
+### Recommendations and remaining limitations
+
+- The dependency file uses version ranges. Pin verified versions or add a
+  lock file if fully repeatable installs are needed.
+- Review the first-person learning reflection and assistance disclosure so
+  they accurately describe the author's experience and tools.
+- No project license is present; decide whether to add one before inviting
+  reuse.
+- Supabase policies and secret-key write access should be checked in the
+  Supabase dashboard before deployment. The live database contents were not
+  checked in this repeat audit.
+
+### Not verified
+
+The `.env` contents were intentionally not read. No tests, scraper, Flask app,
+or network/database requests were run. The previously documented 1,000-row
+Supabase read check and 15 passing unit tests are historical results, not
+results from this repeat audit. A static scan cannot prove that no secret
+exists.
+
+---
+
+## Previous audit — 2026-11-30
 
 ## What was checked
 

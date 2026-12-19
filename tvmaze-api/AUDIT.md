@@ -1,6 +1,42 @@
 # Publication audit: TVmaze API explorer
 
-Audit date: 2026-11-30 (repeat audit)
+## Repeat audit — 2026-12-19
+
+### What was checked
+
+Reviewed the Flask routes, HTML and inline JavaScript, requirements, README,
+tracked files, Git status, ignore rules, and tracked text for common credential
+patterns and personal paths. The public GitHub repository page was opened
+without signing in. No project code, tests, or API requests were executed in
+this repeat audit. The local virtual environment is ignored and not tracked.
+
+### Issues to resolve before publishing
+
+No publication-blocking issue was found in the tracked TVmaze files. The app
+uses the public TVmaze API without credentials, and the README documents the
+project, data collection and persistence, user interaction, setup, learning,
+limitations, assistance, and a short demonstration.
+
+### Recommendations and remaining limitations
+
+- Add focused tests for valid and invalid season filters, show/episode
+  responses, and upstream API errors.
+- Review the first-person learning reflection and assistance disclosure so
+  they accurately describe the author's experience and tools.
+- No project license is present; decide whether to add one before inviting
+  reuse.
+- Use a production WSGI server rather than Flask's built-in server if the app
+  is ever deployed publicly.
+
+### Not verified
+
+No tests, app startup, or TVmaze API requests were run in this repeat audit.
+The local virtual environment's contents were not inspected. A static scan
+cannot prove that no secret exists.
+
+---
+
+## Previous audit — 2026-11-30
 
 ## What was checked
 
