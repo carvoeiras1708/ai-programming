@@ -11,9 +11,9 @@ practice listings.
 The source is <https://books.toscrape.com/>, a practice website intended for
 scraping. It serves paginated HTML rather than a documented JSON API. The
 scraper requests catalog pages and extracts each book's title, price, currency,
-availability, stock status, rating, product URL, and cover-image URL. Relative
-links are converted to absolute URLs. Prices and ratings on this demo site are
-randomly assigned and have no real meaning.
+availability, stock status, product URL, and cover-image URL. Relative links
+are converted to absolute URLs. Prices on this demo site are randomly assigned
+and have no real meaning.
 
 ## Data persistence
 
@@ -28,9 +28,9 @@ downloaded.
 ## User interaction
 
 Use the catalog page to search book titles case-insensitively. Results show the
-cover image, price, currency, availability, stock status, rating, and a link to
-the source listing. Results are paginated 25 per page. The matching records
-are also available as JSON from `/api/books`; add a title query such as
+cover image, price, currency, availability, stock status, and a link to the
+source listing. Results are paginated 25 per page. The matching records are
+also available as JSON from `/api/books`; add a title query such as
 `/api/books?q=sapiens`.
 
 ## Setup
@@ -56,8 +56,14 @@ pages and uses a 20-second request timeout.
 ### Configure Supabase
 
 1. In Supabase, create a project and open the SQL Editor.
-2. Run [`supabase/schema.sql`](supabase/schema.sql) to create the table and
-   public read-only policy.
+2. Run [`supabase/schema.sql`](supabase/schema.sql) to create or update the
+   table and its public read-only policy. If the table already exists without
+   `currency`, `availability`, `in_stock`, `product_url`, or `image_url`, the
+   script adds the missing columns and fills the first three with `GBP`,
+   `In stock`, and `true`, respectively. Existing rows without URLs are
+   preserved and omitted from the app until their URLs are backfilled. New
+   tables do not include a rating column. If an older table has a required
+   rating column, the script makes it optional without deleting its values.
 3. Copy `.env.example` to `.env` with `Copy-Item .env.example .env`, then set
    your project URL, publishable key, and server-side secret key. `.env` is
    ignored by Git; never commit or publish the secret key.
@@ -106,8 +112,8 @@ different persistence options for the same data.
 ## Limitations and assistance
 
 - Supabase must be configured privately before the database-backed path can be
-  reproduced in another environment. The sample prices and ratings on the
-  source site are randomly assigned.
+  reproduced in another environment. Sample prices on the source site are
+  randomly assigned.
 - The Flask development server is intended for local use, not production
   deployment.
 - Cover images load from Books to Scrape, so they require an internet

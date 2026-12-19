@@ -17,7 +17,6 @@ class BookImageScraperTests(unittest.TestCase):
               <img src="media/cache/sample-cover.jpg" alt="Sample Book">
             </a>
           </div>
-          <p class="star-rating Three"></p>
           <h3>
             <a href="catalogue/sample-book_1/index.html" title="Sample Book">
               Sample Book
@@ -43,6 +42,7 @@ class BookImageScraperTests(unittest.TestCase):
             book.product_url,
             "https://books.toscrape.com/catalogue/sample-book_1/index.html",
         )
+        self.assertFalse(hasattr(book, "rating"))
 
     @patch.dict(
         os.environ,

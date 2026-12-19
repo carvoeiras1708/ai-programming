@@ -12,7 +12,7 @@ BOOKS_PER_REQUEST = 100
 REQUEST_TIMEOUT_SECONDS = 30
 BOOKS_TABLE_PATH = "/rest/v1/books"
 BOOK_COLUMNS = (
-    "title,price,currency,availability,in_stock,rating,product_url,image_url"
+    "title,price,currency,availability,in_stock,product_url,image_url"
 )
 
 
@@ -80,7 +80,12 @@ def fetch_books_from_supabase(
         }
         response = requests.get(
             endpoint,
-            params={"select": BOOK_COLUMNS, "order": "title.asc"},
+            params={
+                "select": BOOK_COLUMNS,
+                "order": "title.asc",
+                "product_url": "not.is.null",
+                "image_url": "not.is.null",
+            },
             headers=headers,
             timeout=REQUEST_TIMEOUT_SECONDS,
         )

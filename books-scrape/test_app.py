@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from app import create_app, load_books
+from app import create_app, load_books, validate_books
 
 
 SAMPLE_BOOKS = [
@@ -15,7 +15,6 @@ SAMPLE_BOOKS = [
         "currency": "GBP",
         "availability": "In stock",
         "in_stock": True,
-        "rating": 3,
         "product_url": "https://books.toscrape.com/catalogue/a-light/index.html",
         "image_url": "https://books.toscrape.com/media/cache/a-light.jpg",
     },
@@ -25,7 +24,6 @@ SAMPLE_BOOKS = [
         "currency": "GBP",
         "availability": "In stock",
         "in_stock": True,
-        "rating": 1,
         "product_url": "https://books.toscrape.com/catalogue/tipping/index.html",
         "image_url": "https://books.toscrape.com/media/cache/tipping.jpg",
     },
@@ -52,6 +50,13 @@ class BookCatalogAppTests(unittest.TestCase):
         self.supabase_environment.stop()
         self.temp_dir.cleanup()
 
+    def test_validate_books_formats_numeric_supabase_prices(self):
+        book = {**SAMPLE_BOOKS[0], "price": 51.7}
+
+        validated = validate_books([book], "Supabase")
+
+        self.assertEqual(validated[0]["price"], "51.70")
+
     def test_homepage_displays_catalog_records(self):
         response = self.client.get("/")
 
@@ -66,6 +71,7 @@ class BookCatalogAppTests(unittest.TestCase):
             b"https://books.toscrape.com/media/cache/a-light.jpg",
             response.data,
         )
+        self.assertNotIn(b"Rating", response.data)
         self.assertIn(b"2 books in catalog", response.data)
 
     def test_search_is_case_insensitive_and_returns_json_shape(self):

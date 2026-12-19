@@ -1,6 +1,7 @@
 """Local web catalog backed by Supabase or the scraped JSON file."""
 
 import json
+import math
 import os
 from pathlib import Path
 from typing import TypedDict
@@ -20,7 +21,6 @@ class BookRecord(TypedDict):
     currency: str
     availability: str
     in_stock: bool
-    rating: int
     product_url: str
     image_url: str
 
@@ -35,11 +35,20 @@ def validate_books(data: object, source: str) -> list[BookRecord]:
             raise ValueError(f"Book record {index} is not a JSON object")
 
         title = item.get("title")
-        price = item.get("price")
+        price_value = item.get("price")
+        if isinstance(price_value, str):
+            price = price_value
+        elif (
+            isinstance(price_value, (int, float))
+            and not isinstance(price_value, bool)
+            and math.isfinite(price_value)
+        ):
+            price = f"{price_value:.2f}"
+        else:
+            price = price_value
         currency = item.get("currency")
         availability = item.get("availability")
         in_stock = item.get("in_stock")
-        rating = item.get("rating")
         product_url = item.get("product_url")
         image_url = item.get("image_url")
         if (
@@ -48,7 +57,6 @@ def validate_books(data: object, source: str) -> list[BookRecord]:
             or not isinstance(currency, str)
             or not isinstance(availability, str)
             or not isinstance(in_stock, bool)
-            or not isinstance(rating, int)
             or not isinstance(product_url, str)
             or not isinstance(image_url, str)
         ):
@@ -61,7 +69,6 @@ def validate_books(data: object, source: str) -> list[BookRecord]:
                 "currency": currency,
                 "availability": availability,
                 "in_stock": in_stock,
-                "rating": rating,
                 "product_url": product_url,
                 "image_url": image_url,
             }

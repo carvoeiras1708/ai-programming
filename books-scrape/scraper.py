@@ -22,7 +22,6 @@ from supabase_storage import (
 START_URL = "https://books.toscrape.com/"
 REQUEST_DELAY_SECONDS = 1.0
 MAX_BOOKS = 1000
-RATINGS = {"One": 1, "Two": 2, "Three": 3, "Four": 4, "Five": 5}
 CURRENCY_CODES = {"£": "GBP", "$": "USD", "€": "EUR"}
 
 
@@ -33,7 +32,6 @@ class Book:
     currency: str
     availability: str
     in_stock: bool
-    rating: int
     product_url: str
     image_url: str
 
@@ -44,7 +42,6 @@ def parse_book(card: Tag, page_url: str) -> Book:
     image_element = card.select_one(".image_container img")
     price_element = card.select_one(".price_color")
     availability_element = card.select_one(".availability")
-    rating_element = card.select_one("p.star-rating")
 
     if (
         title_link is None
@@ -55,8 +52,6 @@ def parse_book(card: Tag, page_url: str) -> Book:
         raise ValueError(
             "A book listing is missing a required title, image, price, or availability."
         )
-    if rating_element is None:
-        raise ValueError("A book listing is missing its star rating.")
 
     title = title_link.get("title") or title_link.get_text(strip=True)
     href = title_link.get("href")
@@ -75,13 +70,6 @@ def parse_book(card: Tag, page_url: str) -> Book:
     except InvalidOperation as error:
         raise ValueError(f"Could not parse book price: {price_text!r}") from error
 
-    rating_class = next(
-        (name for name in rating_element.get("class", []) if name in RATINGS),
-        None,
-    )
-    if rating_class is None:
-        raise ValueError("A book listing has an unrecognized star rating.")
-
     availability = availability_element.get_text(" ", strip=True)
     return Book(
         title=title.strip(),
@@ -89,7 +77,6 @@ def parse_book(card: Tag, page_url: str) -> Book:
         currency=currency,
         availability=availability,
         in_stock="in stock" in availability.casefold(),
-        rating=RATINGS[rating_class],
         product_url=urljoin(page_url, href),
         image_url=urljoin(page_url, image_href),
     )

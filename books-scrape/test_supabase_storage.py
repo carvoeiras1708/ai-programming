@@ -77,6 +77,13 @@ class SupabaseStorageTests(unittest.TestCase):
             get.call_args_list[0].kwargs["headers"]["apikey"],
             "sb_publishable_test",
         )
+        query = get.call_args_list[0].kwargs["params"]
+        self.assertEqual(
+            query["select"],
+            "title,price,currency,availability,in_stock,product_url,image_url",
+        )
+        self.assertEqual(query["product_url"], "not.is.null")
+        self.assertEqual(query["image_url"], "not.is.null")
         self.assertNotIn("Authorization", get.call_args_list[0].kwargs["headers"])
         for response in (first_response, second_response):
             response.raise_for_status.assert_called_once_with()

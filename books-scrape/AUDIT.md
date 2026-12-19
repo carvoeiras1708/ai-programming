@@ -39,6 +39,18 @@ Supabase read check and 15 passing unit tests are historical results, not
 results from this repeat audit. A static scan cannot prove that no secret
 exists.
 
+## Follow-up — 2026-12-19
+
+The rating field was removed from the scraper, catalog interface, and local
+sample data. The read-only Supabase check found that the existing table lacks
+`product_url` and `image_url`; 991 of its 1,001 rows have titles matching the
+local sample. The author ran the updated schema, and 989 unambiguous rows were
+backfilled in place; no rows were inserted or deleted. The app omits legacy
+rows until URLs are backfilled and normalizes numeric Supabase prices for
+display. The read-only check and Flask app now load and validate 989 rows.
+All 16 Books unit tests pass after the local changes. Unmatched or ambiguous
+legacy rows remain unchanged.
+
 ---
 
 ## Previous audit — 2026-11-30
@@ -76,9 +88,9 @@ was added; REST calls in those tests are mocked.
 
 ## Remaining limitations
 
-Cover images are hot-linked from the source site, and source prices and ratings
-are randomly assigned demo values. The Flask development server is intended
-for local use; production hosting and deployment settings were not reviewed.
+Cover images are hot-linked from the source site, and source prices are
+randomly assigned demo values. The Flask development server is intended for
+local use; production hosting and deployment settings were not reviewed.
 The first-person learning reflection should be edited if it does not match the
 author's experience. Supabase policies and secret-key write access should be
 reviewed in the Dashboard before deployment.
